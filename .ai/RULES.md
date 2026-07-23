@@ -24,3 +24,6 @@
 ### 3. Git Version Control Policy
 - **NO Automatic Commits**: Do NOT automatically execute `git commit` or `git push`.
 - Present build/test status to the user first, and await explicit instructions to commit and push.
+
+### 4. Pre-Commit Documentation Policy
+- **CRITICAL RULE**: Before executing any `git commit`, ALWAYS update the project documentation (such as `README.md` or relevant markdown docs) to accurately reflect all new features, API changes, bug fixes, and UI/behavioral updates made during the session.
