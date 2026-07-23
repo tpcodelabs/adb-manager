@@ -7,6 +7,10 @@
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="800">
 
+    <UserControl.Resources>
+        <models:BindingProxy x:Key="Proxy" DataContext="{Binding}" />
+    </UserControl.Resources>
+
     <Border Style="{StaticResource CardPanelStyle}">
         <Grid>
             <Grid.RowDefinitions>
@@ -30,9 +34,9 @@
                       SelectedItem="{Binding LogVM.SelectedLog}"
                       Margin="0,0,0,12">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="{Binding DataContext.Loc[LogTime], RelativeSource={RelativeSource AncestorType=UserControl}}" Binding="{Binding FormattedTime}" Width="90" />
-                    <DataGridTextColumn Header="{Binding DataContext.Loc[LogCommand], RelativeSource={RelativeSource AncestorType=UserControl}}" Binding="{Binding Command}" Width="*" />
-                    <DataGridTemplateColumn Header="{Binding DataContext.Loc[LogExitCode], RelativeSource={RelativeSource AncestorType=UserControl}}" Width="90">
+                    <DataGridTextColumn Header="{Binding DataContext.Loc[LogTime], Source={StaticResource Proxy}}" Binding="{Binding FormattedTime}" Width="90" />
+                    <DataGridTextColumn Header="{Binding DataContext.Loc[LogCommand], Source={StaticResource Proxy}}" Binding="{Binding Command}" Width="*" />
+                    <DataGridTemplateColumn Header="{Binding DataContext.Loc[LogExitCode], Source={StaticResource Proxy}}" Width="90">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Border CornerRadius="8" Padding="6,2" HorizontalAlignment="Center">

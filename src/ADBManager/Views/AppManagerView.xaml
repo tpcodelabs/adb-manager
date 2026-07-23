@@ -7,6 +7,10 @@
              mc:Ignorable="d" 
              d:DesignHeight="650" d:DesignWidth="700">
 
+    <UserControl.Resources>
+        <models:BindingProxy x:Key="Proxy" DataContext="{Binding}" />
+    </UserControl.Resources>
+
     <Border Style="{StaticResource CardPanelStyle}">
         <Grid>
             <Grid.RowDefinitions>
@@ -80,7 +84,7 @@
                     <!-- Checkbox Selection Column for User Apps / Multi Select -->
                     <DataGridTemplateColumn Width="45">
                         <DataGridTemplateColumn.Header>
-                            <CheckBox IsChecked="{Binding DataContext.AppManagerVM.IsAllSelected, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            <CheckBox IsChecked="{Binding DataContext.AppManagerVM.IsAllSelected, Source={StaticResource Proxy}}"
                                       IsThreeState="True"
                                       ToolTip="Chọn tất cả" 
                                       HorizontalAlignment="Center" 
@@ -97,7 +101,7 @@
                     </DataGridTemplateColumn>
 
                     <!-- Package Name -->
-                    <DataGridTemplateColumn Header="{Binding DataContext.Loc[ColPackageName], RelativeSource={RelativeSource AncestorType=UserControl}}" Width="*">
+                    <DataGridTemplateColumn Header="{Binding DataContext.Loc[ColPackageName], Source={StaticResource Proxy}}" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -109,13 +113,13 @@
                     </DataGridTemplateColumn>
 
                     <!-- Type -->
-                    <DataGridTextColumn Header="{Binding DataContext.Loc[ColType], RelativeSource={RelativeSource AncestorType=UserControl}}" Binding="{Binding TypeLabel}" Width="100" />
+                    <DataGridTextColumn Header="{Binding DataContext.Loc[ColType], Source={StaticResource Proxy}}" Binding="{Binding TypeLabel}" Width="110" />
 
                     <!-- Version -->
-                    <DataGridTextColumn Header="{Binding DataContext.Loc[ColVersion], RelativeSource={RelativeSource AncestorType=UserControl}}" Binding="{Binding DisplayVersion}" Width="140" />
+                    <DataGridTextColumn Header="{Binding DataContext.Loc[ColVersion], Source={StaticResource Proxy}}" Binding="{Binding DisplayVersion}" Width="140" />
 
                     <!-- Action Quick Status -->
-                    <DataGridTemplateColumn Header="{Binding DataContext.Loc[ColStatus], RelativeSource={RelativeSource AncestorType=UserControl}}" Width="120">
+                    <DataGridTemplateColumn Header="{Binding DataContext.Loc[ColStatus], Source={StaticResource Proxy}}" Width="130">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Border CornerRadius="8" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">

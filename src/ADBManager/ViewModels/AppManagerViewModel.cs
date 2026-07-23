@@ -29,6 +29,9 @@ namespace ADBManager.ViewModels
                 {
                     OnPropertyChanged(nameof(CanUninstallSelectedPackage));
                     OnPropertyChanged(nameof(IsSystemAppSelected));
+                    OnPropertyChanged(nameof(UninstallPackageCommand));
+                    OnPropertyChanged(nameof(RestorePackageCommand));
+                    System.Windows.Input.CommandManager.InvalidateRequerySuggested();
                     _ = LoadPackageDetailsAsync(value);
                 }
             }
