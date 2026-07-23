@@ -3,10 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:models="clr-namespace:ADBManager.Models"
              mc:Ignorable="d" 
              d:DesignHeight="700" d:DesignWidth="900">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <models:BindingProxy x:Key="Proxy" DataContext="{Binding}" />
     </UserControl.Resources>
     
     <Grid Margin="0,0,0,0">
@@ -30,7 +32,7 @@
 
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="{Binding Loc[WifiScanTitle]}" FontWeight="Bold" FontSize="18" Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Tìm kiếm tự động thiết bị Android đang quảng bá qua mDNS trong cùng mạng Wi-Fi/LAN" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding Loc[WifiScanSubtitle]}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                     </StackPanel>
 
                     <!-- Scan Action Buttons -->
@@ -39,7 +41,7 @@
                                   IsChecked="{Binding WifiVM.IsContinuousMode}" 
                                   VerticalAlignment="Center" 
                                   Margin="0,0,14,0" 
-                                  ToolTip="Giữ việc quét mDNS mở liên tục thay vì tự ngắt sau 15 giây"/>
+                                  ToolTip="{Binding Loc[WifiContinuousToolTip]}"/>
 
                         <Button Content="{Binding Loc[WifiScanStart]}" 
                                 Command="{Binding WifiVM.StartScanCommand}"
@@ -98,7 +100,7 @@
                         <!-- Device Name / Instance -->
                         <DataGridTemplateColumn Width="*">
                             <DataGridTemplateColumn.Header>
-                                <TextBlock Text="Thiết bị / Instance" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding DataContext.Loc[ColDeviceInstance], Source={StaticResource Proxy}}" FontWeight="Bold"/>
                             </DataGridTemplateColumn.Header>
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -113,7 +115,7 @@
                         <!-- IP Address & Port -->
                         <DataGridTemplateColumn Width="160">
                             <DataGridTemplateColumn.Header>
-                                <TextBlock Text="IP : Port" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding DataContext.Loc[ColIpPort], Source={StaticResource Proxy}}" FontWeight="Bold"/>
                             </DataGridTemplateColumn.Header>
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -125,7 +127,7 @@
                         <!-- Service Type -->
                         <DataGridTemplateColumn Width="180">
                             <DataGridTemplateColumn.Header>
-                                <TextBlock Text="Service Type" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding DataContext.Loc[ColServiceType], Source={StaticResource Proxy}}" FontWeight="Bold"/>
                             </DataGridTemplateColumn.Header>
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -137,7 +139,7 @@
                         <!-- Status Badge -->
                         <DataGridTemplateColumn Width="140">
                             <DataGridTemplateColumn.Header>
-                                <TextBlock Text="Trạng thái" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding DataContext.Loc[ColStatus], Source={StaticResource Proxy}}" FontWeight="Bold"/>
                             </DataGridTemplateColumn.Header>
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -152,7 +154,7 @@
                         <!-- Actions -->
                         <DataGridTemplateColumn Width="150">
                             <DataGridTemplateColumn.Header>
-                                <TextBlock Text="Thao tác" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding DataContext.Loc[ColActions], Source={StaticResource Proxy}}" FontWeight="Bold"/>
                             </DataGridTemplateColumn.Header>
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -184,7 +186,7 @@
                 <!-- Row 3: Guide Banner when list is empty -->
                 <Border Grid.Row="3" Background="#FEF3C7" BorderBrush="{StaticResource WarningBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,12,0,0">
                     <StackPanel>
-                        <TextBlock Text="💡 Hướng dẫn bật Wireless Debugging trên Android:" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" FontSize="13"/>
+                        <TextBlock Text="{Binding Loc[WifiGuideTitle]}" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" FontSize="13"/>
                         <TextBlock Text="{Binding Loc[WifiNoMdnsGuide]}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
@@ -216,7 +218,7 @@
                 <Expander Grid.Row="5" Header="{Binding Loc[WifiLegacyScan]}" Margin="0,12,0,0" IsExpanded="{Binding WifiVM.ShowLegacyScanPanel}">
                     <Border Background="#F8FAFC" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,0">
                         <StackPanel>
-                            <TextBlock Text="Mặc định ADB Manager không tự quét toàn bộ IP trong LAN. Tùy chọn nâng cao này quét thử cổng 5555 (Legacy ADB) trong subnet chọn trước." 
+                            <TextBlock Text="{Binding Loc[WifiLegacyDesc]}" 
                                        FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -225,9 +227,9 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <TextBlock Grid.Column="0" Text="Subnet IP:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
-                                <TextBox Grid.Column="1" Text="{Binding WifiVM.LegacySubnet, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="Nhập 3 octet đầu của IP (ví dụ: 192.168.1)"/>
-                                <Button Grid.Column="2" Content="🚀 Bắt đầu dò Subnet" 
+                                <TextBlock Grid.Column="0" Text="{Binding Loc[WifiSubnetLabel]}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+                                <TextBox Grid.Column="1" Text="{Binding WifiVM.LegacySubnet, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Loc[WifiSubnetToolTip]}"/>
+                                <Button Grid.Column="2" Content="{Binding Loc[WifiScanSubnetBtn]}" 
                                         Command="{Binding WifiVM.LegacyScanCommand}" 
                                         Style="{StaticResource SecondaryButtonStyle}" 
                                         Padding="14,6"/>

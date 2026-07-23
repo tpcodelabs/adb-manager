@@ -17,6 +17,14 @@
 
 ---
 
+### 📸 Hình ảnh giao diện / Screenshots
+
+| Giao diện chính (Main Dashboard) | Kết nối Wi-Fi (Wi-Fi mDNS Scanner) | Thông tin thiết bị (Device Info) |
+| :---: | :---: | :---: |
+| ![ADB Manager Home](docs/screenshots/home.png) | ![Wi-Fi Discovery](docs/screenshots/wifi.png) | ![Device Info](docs/screenshots/device_info.png) |
+
+---
+
 ## 🇻🇳 Tiếng Việt
 
 ### 🌟 Tính năng nổi bật

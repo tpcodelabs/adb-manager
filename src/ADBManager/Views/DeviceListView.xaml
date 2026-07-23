@@ -50,9 +50,12 @@
                      ItemsSource="{Binding DeviceVM.Devices}"
                      SelectedItem="{Binding DeviceVM.SelectedDevice}"
                      Background="Transparent"
-                     BorderThickness="0">
+                     BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     HorizontalContentAlignment="Stretch">
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                         <Setter Property="Padding" Value="0" />
                         <Setter Property="Margin" Value="0,0,0,8" />
                         <Setter Property="Background" Value="Transparent" />
