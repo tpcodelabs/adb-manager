@@ -194,6 +194,43 @@
                     </Grid>
                 </Grid>
             </Border>
+
+            <!-- Loading Overlay Modal (Visible when IsLoading is true) -->
+            <Grid Grid.Row="0" Grid.RowSpan="5"
+                  Background="#CC0F172A" 
+                  Visibility="{Binding AppManagerVM.IsLoading, Converter={StaticResource BoolToVis}}"
+                  Panel.ZIndex="99">
+                <Border Background="{StaticResource SurfaceDarkBrush}"
+                        BorderBrush="{StaticResource AccentBrush}"
+                        BorderThickness="1.5"
+                        CornerRadius="12"
+                        Padding="28,24"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        MinWidth="340"
+                        MaxWidth="500">
+                    <StackPanel HorizontalAlignment="Center">
+                        <!-- Hourglass Spinner Icon -->
+                        <TextBlock Text="⏳" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,12" />
+
+                        <!-- Dynamic Status Text -->
+                        <TextBlock Text="{Binding AppManagerVM.StatusMessage}" 
+                                   FontWeight="SemiBold" 
+                                   FontSize="14" 
+                                   Foreground="{StaticResource TextPrimaryBrush}" 
+                                   TextAlignment="Center" 
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,16" />
+
+                        <!-- Animated Indeterminate Progress Bar -->
+                        <ProgressBar IsIndeterminate="True" 
+                                     Height="6" 
+                                     Foreground="{StaticResource AccentBrush}" 
+                                     Background="#330EA5E9" 
+                                     BorderThickness="0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
     </Border>
 </UserControl>

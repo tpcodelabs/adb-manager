@@ -40,7 +40,7 @@ namespace ADBManager
                     bool? result = dialog.ShowDialog();
                     tcs.SetResult(result == true && dialog.IsConfirmed);
                 }
-                catch (System.Exception ex)
+                catch (System.Exception)
                 {
                     tcs.SetResult(false);
                 }
