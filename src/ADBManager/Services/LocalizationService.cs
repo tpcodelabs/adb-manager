@@ -1,0 +1,316 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using ADBManager.Models;
+
+namespace ADBManager.Services
+{
+    public class LocalizationService : ILocalizationService
+    {
+        public event PropertyChangedEventHandler? PropertyChanged;
+        public event EventHandler? OnLanguageChanged;
+
+        private readonly ISettingsService _settingsService;
+        private string _currentLanguage = "vi";
+
+        public string CurrentLanguage
+        {
+            get => _currentLanguage;
+            set => SetLanguage(value);
+        }
+
+        private static readonly Dictionary<string, Dictionary<string, string>> Translations = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["vi"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["AppTitle"] = "ADB Manager",
+                ["AppSubtitle"] = "Android Debug Bridge Manager",
+                ["AppFullTitle"] = "ADB Manager - Android Debug Bridge Manager",
+                ["AdbStatusReady"] = "ADB sẵn sàng",
+                ["AdbStatusSearching"] = "Đang tìm kiếm adb.exe...",
+                ["AdbStatusNotFound"] = "Chưa tìm thấy adb.exe",
+                ["AdbStatusVerifying"] = "Đang xác minh file adb.exe...",
+                ["AdbStatusVerified"] = "ADB sẵn sàng (Xác minh thành công)",
+                ["AdbStatusInvalid"] = "File đã chọn không phải adb.exe hợp lệ!",
+                ["Settings"] = "⚙️ Cài đặt ADB",
+                ["TabApps"] = "📱 Ứng dụng",
+                ["TabLogs"] = "📋 Nhật ký",
+                ["TabSettings"] = "⚙️ Cài đặt",
+                ["DevicesTitle"] = "Danh sách Thiết bị",
+                ["IpPortLabel"] = "Kết nối qua IP:port",
+                ["IpPortPlaceholder"] = "🌐 Nhập IP:port (vd 192.168.1.25:5555)",
+                ["Connect"] = "Kết nối",
+                ["Disconnect"] = "Ngắt kết nối",
+                ["Refresh"] = "Tải lại",
+                ["InstallApk"] = "📦 Cài đặt APK",
+                ["FilterAll"] = "Tất cả ứng dụng",
+                ["FilterUser"] = "Ứng dụng người dùng",
+                ["FilterSystem"] = "Ứng dụng hệ thống",
+                ["SearchPlaceholder"] = "🔍 Nhập tên package để tìm kiếm...",
+                ["ColPackageName"] = "Tên Package",
+                ["ColType"] = "Loại",
+                ["ColVersion"] = "Phiên bản",
+                ["ColStatus"] = "Bảo vệ / Gỡ",
+                ["TypeUser"] = "Người dùng",
+                ["TypeSystem"] = "Hệ thống",
+                ["Unknown"] = "Chưa rõ",
+                ["UninstallSelected"] = "🗑️ Gỡ ứng dụng đã chọn ({0})",
+                ["UninstallSingle"] = "🗑️ Gỡ ứng dụng này",
+                ["RestoreSystemApp"] = "↩️ Khôi phục",
+                ["SelectAdbFile"] = "📂 Chọn adb.exe",
+                ["AutoDetect"] = "🔍 Tìm lại tự động",
+                ["OpenGuide"] = "🌐 Hướng dẫn cài Platform Tools",
+                ["LanguageLabel"] = "Ngôn ngữ giao diện (Interface Language):",
+                ["LangVietnamese"] = "Tiếng Việt 🇻🇳",
+                ["LangEnglish"] = "English 🇬🇧",
+                ["LangVietnameseDesc"] = "Giao diện Tiếng Việt",
+                ["LangEnglishDesc"] = "English Interface",
+                ["ClearLogs"] = "🗑️ Xóa nhật ký",
+                ["LogTitle"] = "Nhật ký Lệnh ADB",
+                ["LogTime"] = "Thời gian",
+                ["LogCommand"] = "Lệnh",
+                ["LogExitCode"] = "Exit Code",
+                ["LogOutputDetails"] = "Chi tiết đầu ra (stdout & stderr):",
+                ["DeviceConnected"] = "Đã kết nối",
+                ["DeviceUnauthorized"] = "Chưa xác thực",
+                ["DeviceOffline"] = "Ngoại tuyến",
+                ["UnauthorizedWarningTitle"] = "⚠️ Chưa xác thực USB Debugging",
+                ["UnauthorizedWarningDesc"] = "Vui lòng kiểm tra màn hình điện thoại và nhấn 'Cho phép USB Debugging'.",
+                ["SelectPackagePrompt"] = "💡 Chọn một ứng dụng trong bảng danh sách phía trên để xem chi tiết & thực hiện gỡ / khôi phục.",
+                ["SettingsTitle"] = "Cài đặt ADB (Android Debug Bridge)",
+                ["CurrentPathLabel"] = "Đường dẫn adb.exe đang dùng:",
+                ["ActionsTitle"] = "Thao tác cấu hình:",
+                ["DetectionOrderTitle"] = "💡 Thứ tự tự động phát hiện adb.exe:",
+                ["DetectionOrder1"] = "1. Đường dẫn đã lưu từ lần chọn trước đó của bạn.",
+                ["DetectionOrder2"] = "2. Biến môi trường ANDROID_HOME và ANDROID_SDK_ROOT.",
+                ["DetectionOrder3"] = "3. Thư mục mặc định: LocalAppData\\Android\\Sdk\\platform-tools\\adb.exe",
+                ["DetectionOrder4"] = "4. Lệnh system PATH ('where adb').",
+                ["ConfirmUninstallUserTitle"] = "Xác nhận gỡ ứng dụng",
+                ["ConfirmUninstallSystemTitle"] = "⚠️ Xác nhận gỡ ứng dụng Hệ thống",
+                ["ConfirmSystemWarningHeader"] = "⚠️ CẢNH BÁO NGUY HIỂM",
+                ["ConfirmSystemWarningDesc"] = "Đây là ứng dụng hệ thống. Lệnh sẽ chạy 'pm uninstall --user 0'. Việc gỡ ứng dụng hệ thống có thể gây ảnh hưởng đến sự ổn định của hệ điều hành trên thiết bị!",
+                ["ConfirmUnderstandRisk"] = "Tôi hiểu rủi ro khi gỡ ứng dụng hệ thống này",
+                ["BtnCancel"] = "Hủy bỏ",
+                ["BtnConfirmUninstall"] = "Gỡ ứng dụng",
+                ["ApkPathLabel"] = "Đường dẫn APK: ",
+                // Dynamic Status Strings
+                ["BlacklistInvalidName"] = "Tên package không hợp lệ",
+                ["BlacklistCoreSystemApp"] = "Ứng dụng hệ thống cốt lõi (Khóa bảo vệ để tránh hỏng thiết bị)",
+                ["BlacklistKeywordMatch"] = "Gói quan trọng chứa từ khóa '{0}' (Khóa bảo vệ hệ thống)",
+                ["ScanningDevices"] = "Đang quét danh sách thiết bị...",
+                ["NoDevicesConnected"] = "Không có thiết bị nào đang kết nối.",
+                ["FoundDevicesCount"] = "Đã tìm thấy {0} thiết bị.",
+                ["ErrorLoadDevices"] = "Lỗi khi tải danh sách thiết bị: {0}",
+                ["ConnectingTo"] = "Đang kết nối tới {0}...",
+                ["ConnectSuccess"] = "Kết nối thành công tới {0}!",
+                ["ConnectFailed"] = "Kết nối thất bại: {0}",
+                ["ConnectError"] = "Lỗi kết nối: {0}",
+                ["DisconnectingFrom"] = "Đang ngắt kết nối {0}...",
+                ["DisconnectSuccess"] = "Đã ngắt kết nối.",
+                ["DisconnectFailed"] = "Ngắt kết nối thất bại: {0}",
+                ["DisconnectError"] = "Lỗi ngắt kết nối: {0}",
+                ["NoValidDeviceSelected"] = "Chưa chọn thiết bị hợp lệ.",
+                ["LoadingPackages"] = "Đang tải danh sách ứng dụng...",
+                ["NoMatchingPackagesFound"] = "Không tìm thấy ứng dụng nào phù hợp.",
+                ["LoadedPackagesCount"] = "Đã tải {0} ứng dụng ({1}).",
+                ["ErrorLoadPackages"] = "Lỗi khi tải ứng dụng: {0}",
+                ["UninstallingSelectedCount"] = "Đang gỡ {0} ứng dụng đã chọn...",
+                ["UninstallingPackage"] = "Đang gỡ {0}...",
+                ["UninstallSuccessCount"] = "Đã gỡ thành công {0}/{1} ứng dụng.",
+                ["ErrorUninstallMultiple"] = "Lỗi khi gỡ nhiều ứng dụng: {0}",
+                ["BlacklistedPackageCannotUninstall"] = "Ứng dụng bị khóa không thể gỡ: {0}",
+                ["UninstallingApp"] = "Đang gỡ ứng dụng {0}...",
+                ["UninstallSuccessApp"] = "Đã gỡ thành công ứng dụng {0}.",
+                ["UninstallFailedApp"] = "Gỡ ứng dụng thất bại: {0}",
+                ["UninstallErrorApp"] = "Lỗi trong quá trình gỡ: {0}",
+                ["RestoringSystemApp"] = "Đang khôi phục ứng dụng hệ thống {0}...",
+                ["RestoreSuccessApp"] = "Đã khôi phục thành công ứng dụng {0}.",
+                ["RestoreFailedApp"] = "Khôi phục thất bại: {0}",
+                ["RestoreErrorApp"] = "Lỗi khôi phục: {0}",
+                ["SelectApkFileTitle"] = "Chọn file APK để cài đặt",
+                ["ApkFileFilter"] = "Gói ứng dụng Android (*.apk)|*.apk|Tất cả tệp (*.*)|*.*",
+                ["InstallingApkFrom"] = "Đang cài đặt ứng dụng từ {0}...",
+                ["InstallApkSuccess"] = "Cài đặt ứng dụng {0} thành công!",
+                ["InstallApkFailed"] = "Cài đặt ứng dụng thất bại: {0}",
+                ["InstallApkError"] = "Lỗi khi cài đặt APK: {0}"
+            },
+            ["en"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["AppTitle"] = "ADB Manager",
+                ["AppSubtitle"] = "Android Debug Bridge Manager",
+                ["AppFullTitle"] = "ADB Manager - Android Debug Bridge Manager",
+                ["AdbStatusReady"] = "ADB Ready",
+                ["AdbStatusSearching"] = "Searching for adb.exe...",
+                ["AdbStatusNotFound"] = "adb.exe Not Found",
+                ["AdbStatusVerifying"] = "Verifying adb.exe file...",
+                ["AdbStatusVerified"] = "ADB Ready (Verified successfully)",
+                ["AdbStatusInvalid"] = "Selected file is not a valid adb.exe!",
+                ["Settings"] = "⚙️ ADB Settings",
+                ["TabApps"] = "📱 Applications",
+                ["TabLogs"] = "📋 Activity Logs",
+                ["TabSettings"] = "⚙️ Settings",
+                ["DevicesTitle"] = "Device List",
+                ["IpPortLabel"] = "Connect via IP:port",
+                ["IpPortPlaceholder"] = "🌐 Enter IP:port (e.g. 192.168.1.25:5555)",
+                ["Connect"] = "Connect",
+                ["Disconnect"] = "Disconnect",
+                ["Refresh"] = "Refresh",
+                ["InstallApk"] = "📦 Install APK",
+                ["FilterAll"] = "All Applications",
+                ["FilterUser"] = "User Applications",
+                ["FilterSystem"] = "System Applications",
+                ["SearchPlaceholder"] = "🔍 Search package name...",
+                ["ColPackageName"] = "Package Name",
+                ["ColType"] = "Type",
+                ["ColVersion"] = "Version",
+                ["ColStatus"] = "Protection / Uninstall",
+                ["TypeUser"] = "User",
+                ["TypeSystem"] = "System",
+                ["Unknown"] = "Unknown",
+                ["UninstallSelected"] = "🗑️ Uninstall Selected ({0})",
+                ["UninstallSingle"] = "🗑️ Uninstall Package",
+                ["RestoreSystemApp"] = "↩️ Restore App",
+                ["SelectAdbFile"] = "📂 Select adb.exe",
+                ["AutoDetect"] = "🔍 Auto-Detect",
+                ["OpenGuide"] = "🌐 Platform Tools Guide",
+                ["LanguageLabel"] = "Interface Language (Ngôn ngữ giao diện):",
+                ["LangVietnamese"] = "Tiếng Việt 🇻🇳",
+                ["LangEnglish"] = "English 🇬🇧",
+                ["LangVietnameseDesc"] = "Vietnamese Interface",
+                ["LangEnglishDesc"] = "English Interface",
+                ["ClearLogs"] = "🗑️ Clear Logs",
+                ["LogTitle"] = "ADB Command Logs",
+                ["LogTime"] = "Timestamp",
+                ["LogCommand"] = "Command",
+                ["LogExitCode"] = "Exit Code",
+                ["LogOutputDetails"] = "Output Details (stdout & stderr):",
+                ["DeviceConnected"] = "Connected",
+                ["DeviceUnauthorized"] = "Unauthorized",
+                ["DeviceOffline"] = "Offline",
+                ["UnauthorizedWarningTitle"] = "⚠️ USB Debugging Unauthorized",
+                ["UnauthorizedWarningDesc"] = "Please check your phone screen and tap 'Allow USB Debugging'.",
+                ["SelectPackagePrompt"] = "💡 Select an application from the table above to view details & perform uninstall / restore.",
+                ["SettingsTitle"] = "ADB Settings (Android Debug Bridge)",
+                ["CurrentPathLabel"] = "Currently used adb.exe path:",
+                ["ActionsTitle"] = "Configuration Actions:",
+                ["DetectionOrderTitle"] = "💡 Auto-detection priority order:",
+                ["DetectionOrder1"] = "1. Saved path from your previous selection.",
+                ["DetectionOrder2"] = "2. ANDROID_HOME and ANDROID_SDK_ROOT environment variables.",
+                ["DetectionOrder3"] = "3. Popular default path: LocalAppData\\Android\\Sdk\\platform-tools\\adb.exe",
+                ["DetectionOrder4"] = "4. System PATH command ('where adb').",
+                ["ConfirmUninstallUserTitle"] = "Confirm Uninstall Application",
+                ["ConfirmUninstallSystemTitle"] = "⚠️ Confirm System App Uninstall",
+                ["ConfirmSystemWarningHeader"] = "⚠️ DANGER WARNING",
+                ["ConfirmSystemWarningDesc"] = "This is a system application. The command will run 'pm uninstall --user 0'. Removing system apps may impact OS stability!",
+                ["ConfirmUnderstandRisk"] = "I understand the risks of removing this system application",
+                ["BtnCancel"] = "Cancel",
+                ["BtnConfirmUninstall"] = "Uninstall",
+                ["ApkPathLabel"] = "APK Path: ",
+                // Dynamic Status Strings
+                ["BlacklistInvalidName"] = "Invalid package name",
+                ["BlacklistCoreSystemApp"] = "Core system application (Locked to prevent device damage)",
+                ["BlacklistKeywordMatch"] = "Critical package containing keyword '{0}' (System protected)",
+                ["ScanningDevices"] = "Scanning device list...",
+                ["NoDevicesConnected"] = "No devices connected.",
+                ["FoundDevicesCount"] = "Found {0} device(s).",
+                ["ErrorLoadDevices"] = "Error loading device list: {0}",
+                ["ConnectingTo"] = "Connecting to {0}...",
+                ["ConnectSuccess"] = "Successfully connected to {0}!",
+                ["ConnectFailed"] = "Connection failed: {0}",
+                ["ConnectError"] = "Connection error: {0}",
+                ["DisconnectingFrom"] = "Disconnecting from {0}...",
+                ["DisconnectSuccess"] = "Disconnected successfully.",
+                ["DisconnectFailed"] = "Disconnection failed: {0}",
+                ["DisconnectError"] = "Disconnection error: {0}",
+                ["NoValidDeviceSelected"] = "No valid device selected.",
+                ["LoadingPackages"] = "Loading application list...",
+                ["NoMatchingPackagesFound"] = "No matching applications found.",
+                ["LoadedPackagesCount"] = "Loaded {0} application(s) ({1}).",
+                ["ErrorLoadPackages"] = "Error loading applications: {0}",
+                ["UninstallingSelectedCount"] = "Uninstalling {0} selected application(s)...",
+                ["UninstallingPackage"] = "Uninstalling {0}...",
+                ["UninstallSuccessCount"] = "Successfully uninstalled {0}/{1} application(s).",
+                ["ErrorUninstallMultiple"] = "Error uninstalling multiple applications: {0}",
+                ["BlacklistedPackageCannotUninstall"] = "Protected application cannot be uninstalled: {0}",
+                ["UninstallingApp"] = "Uninstalling application {0}...",
+                ["UninstallSuccessApp"] = "Successfully uninstalled application {0}.",
+                ["UninstallFailedApp"] = "Failed to uninstall application: {0}",
+                ["UninstallErrorApp"] = "Error during uninstallation: {0}",
+                ["RestoringSystemApp"] = "Restoring system application {0}...",
+                ["RestoreSuccessApp"] = "Successfully restored application {0}.",
+                ["RestoreFailedApp"] = "Restore failed: {0}",
+                ["RestoreErrorApp"] = "Restore error: {0}",
+                ["SelectApkFileTitle"] = "Select APK File to Install",
+                ["ApkFileFilter"] = "Android Package (*.apk)|*.apk|All Files (*.*)|*.*",
+                ["InstallingApkFrom"] = "Installing application from {0}...",
+                ["InstallApkSuccess"] = "Successfully installed application {0}!",
+                ["InstallApkFailed"] = "Application installation failed: {0}",
+                ["InstallApkError"] = "Error installing APK: {0}"
+            }
+        };
+
+        public LocalizationService(ISettingsService settingsService)
+        {
+            _settingsService = settingsService;
+            var settings = _settingsService.LoadSettings();
+            if (!string.IsNullOrWhiteSpace(settings.Language) && Translations.ContainsKey(settings.Language))
+            {
+                _currentLanguage = settings.Language.ToLowerInvariant();
+            }
+        }
+
+        public string this[string key]
+        {
+            get
+            {
+                if (Translations.TryGetValue(_currentLanguage, out var dict) && dict.TryGetValue(key, out var val))
+                {
+                    return val;
+                }
+                // Fallback to Vietnamese
+                if (Translations["vi"].TryGetValue(key, out var defaultVal))
+                {
+                    return defaultVal;
+                }
+                return key;
+            }
+        }
+
+        public string GetString(string key, params object[] args)
+        {
+            string template = this[key];
+            try
+            {
+                return string.Format(template, args);
+            }
+            catch
+            {
+                return template;
+            }
+        }
+
+        public void SetLanguage(string langCode)
+        {
+            if (string.IsNullOrWhiteSpace(langCode)) return;
+            string code = langCode.Trim().ToLowerInvariant();
+            if (code != _currentLanguage && Translations.ContainsKey(code))
+            {
+                _currentLanguage = code;
+
+                // Save to user settings
+                var settings = _settingsService.LoadSettings();
+                settings.Language = code;
+                _ = _settingsService.SaveSettingsAsync(settings);
+
+                OnPropertyChanged(string.Empty); // Notifies all indexers
+                OnLanguageChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+    }
+}

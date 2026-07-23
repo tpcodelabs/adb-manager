@@ -1,0 +1,162 @@
+<UserControl x:Class="ADBManager.Views.DeviceListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="320">
+    <Border Style="{StaticResource CardPanelStyle}" Margin="0,0,12,0">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Panel Title & Refresh -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <TextBlock Text="{Binding Loc[DevicesTitle]}" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                <Button Content="🔄" 
+                        Command="{Binding DeviceVM.RefreshDevicesCommand}"
+                        ToolTip="{Binding Loc[Refresh]}"
+                        Style="{StaticResource SecondaryButtonStyle}" 
+                        HorizontalAlignment="Right" 
+                        Padding="8,4" />
+            </Grid>
+
+            <!-- IP:Port Connect Box -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,14">
+                <TextBlock Text="{Binding Loc[IpPortLabel]}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                <Grid Margin="0,0,0,6">
+                    <TextBox Text="{Binding DeviceVM.IpPortInput, UpdateSourceTrigger=PropertyChanged}" 
+                             Tag="{Binding Loc[IpPortPlaceholder]}"
+                             ToolTip="{Binding Loc[IpPortPlaceholder]}" />
+                </Grid>
+                <UniformGrid Columns="2">
+                    <Button Content="{Binding Loc[Connect]}" 
+                            Command="{Binding DeviceVM.ConnectCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+                    <Button Content="{Binding Loc[Disconnect]}" 
+                            Command="{Binding DeviceVM.DisconnectCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" />
+                </UniformGrid>
+            </StackPanel>
+
+            <!-- Device List -->
+            <ListBox Grid.Row="2" 
+                     ItemsSource="{Binding DeviceVM.Devices}"
+                     SelectedItem="{Binding DeviceVM.SelectedDevice}"
+                     Background="Transparent"
+                     BorderThickness="0">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,0,8" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                 <ControlTemplate TargetType="ListBoxItem">
+                                     <Border x:Name="ItemBorder" 
+                                             Background="#FFFFFF"
+                                             BorderBrush="{StaticResource BorderDarkBrush}"
+                                             BorderThickness="1"
+                                             CornerRadius="8"
+                                             Padding="12,10">
+                                         <ContentPresenter />
+                                     </Border>
+                                     <ControlTemplate.Triggers>
+                                         <Trigger Property="IsSelected" Value="True">
+                                             <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                             <Setter TargetName="ItemBorder" Property="Background" Value="#E0F2FE" />
+                                         </Trigger>
+                                         <Trigger Property="IsMouseOver" Value="True">
+                                             <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+                                             <Setter TargetName="ItemBorder" Property="Background" Value="#F0F9FF" />
+                                         </Trigger>
+                                     </ControlTemplate.Triggers>
+                                 </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding Serial}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+
+                            <!-- Status Badge -->
+                            <Border Grid.Column="1" CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#FFE4E6" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsOnline}" Value="True">
+                                                <Setter Property="Background" Value="#D1FAE5" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsUnauthorized}" Value="True">
+                                                <Setter Property="Background" Value="#FEF3C7" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+
+                                <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="Medium">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsOnline}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsUnauthorized}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Unauthorized Warning Banner -->
+            <Border Grid.Row="3" 
+                    Background="#FEF3C7" 
+                    BorderBrush="{StaticResource WarningBrush}" 
+                    BorderThickness="1" 
+                    CornerRadius="6" 
+                    Padding="10" 
+                    Margin="0,8,0,0"
+                    Visibility="{Binding DeviceVM.SelectedDevice.IsUnauthorized, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Loc[UnauthorizedWarningTitle]}" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" FontSize="12" Margin="0,0,0,4"/>
+                    <TextBlock Text="{Binding Loc[UnauthorizedWarningDesc]}" 
+                               TextWrapping="Wrap" 
+                               FontSize="11" 
+                               Foreground="{StaticResource TextPrimaryBrush}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Status Bar Message -->
+            <TextBlock Grid.Row="4" 
+                       Text="{Binding DeviceVM.StatusMessage}" 
+                       FontSize="11" 
+                       Foreground="{StaticResource TextSecondaryBrush}" 
+                       TextWrapping="Wrap" 
+                       Margin="0,8,0,0"/>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,199 @@
+<UserControl x:Class="ADBManager.Views.AppManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:models="clr-namespace:ADBManager.Models"
+             mc:Ignorable="d" 
+             d:DesignHeight="650" d:DesignWidth="700">
+
+    <Border Style="{StaticResource CardPanelStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="120" />
+            </Grid.RowDefinitions>
+
+            <!-- Top Actions: APK Installation & Refresh -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <TextBlock Text="{Binding Loc[TabApps]}" FontWeight="Bold" FontSize="16" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{Binding Loc[InstallApk]}" 
+                            Command="{Binding AppManagerVM.InstallApkCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,8,0" />
+                    <Button Content="{Binding Loc[Refresh]}" 
+                            Command="{Binding AppManagerVM.RefreshPackagesCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Filter Chips & Batch Uninstall Action -->
+            <Grid Grid.Row="1" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <RadioButton Content="{Binding Loc[FilterAll]}" 
+                                 Style="{StaticResource FilterChipStyle}"
+                                 IsChecked="{Binding AppManagerVM.SelectedFilter, Converter={x:Static models:AppFilterTypeConverter.Instance}, ConverterParameter={x:Static models:AppFilterType.All}}" />
+                    <RadioButton Content="{Binding Loc[FilterUser]}" 
+                                 Style="{StaticResource FilterChipStyle}"
+                                 IsChecked="{Binding AppManagerVM.SelectedFilter, Converter={x:Static models:AppFilterTypeConverter.Instance}, ConverterParameter={x:Static models:AppFilterType.User}}" />
+                    <RadioButton Content="{Binding Loc[FilterSystem]}" 
+                                 Style="{StaticResource FilterChipStyle}"
+                                 IsChecked="{Binding AppManagerVM.SelectedFilter, Converter={x:Static models:AppFilterTypeConverter.Instance}, ConverterParameter={x:Static models:AppFilterType.System}}" />
+                </WrapPanel>
+
+                <!-- Batch Uninstall Button for Checked Packages (Fixed Width & Always Rendered to prevent Layout Shifts) -->
+                <Button Grid.Column="1" 
+                        Content="{Binding AppManagerVM.UninstallSelectedButtonText}" 
+                        Command="{Binding AppManagerVM.UninstallSelectedPackagesCommand}"
+                        Style="{StaticResource DangerButtonStyle}"
+                        IsEnabled="{Binding AppManagerVM.HasSelectedPackages}"
+                        Width="190"
+                        HorizontalContentAlignment="Center"
+                        VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- Search Package Input (Placed Below Filter Chips) -->
+            <Grid Grid.Row="2" Margin="0,0,0,12">
+                <TextBox Text="{Binding AppManagerVM.SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                         Tag="{Binding Loc[SearchPlaceholder]}"
+                         ToolTip="{Binding Loc[SearchPlaceholder]}" 
+                         Padding="12,8" />
+            </Grid>
+
+            <!-- Package DataGrid (Fixed Star Height, No Layout Jumping) -->
+            <DataGrid Grid.Row="3" 
+                      ItemsSource="{Binding AppManagerVM.FilteredPackages}"
+                      SelectedItem="{Binding AppManagerVM.SelectedPackage}"
+                      MinHeight="250"
+                      Margin="0,0,0,12">
+                <DataGrid.Columns>
+                    <!-- Checkbox Selection Column for User Apps / Multi Select -->
+                    <DataGridTemplateColumn Width="45">
+                        <DataGridTemplateColumn.Header>
+                            <CheckBox IsChecked="{Binding DataContext.AppManagerVM.IsAllSelected, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      IsThreeState="True"
+                                      ToolTip="Chọn tất cả" 
+                                      HorizontalAlignment="Center" 
+                                      VerticalAlignment="Center"/>
+                        </DataGridTemplateColumn.Header>
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" 
+                                          IsEnabled="{Binding CanUninstall}"
+                                          HorizontalAlignment="Center" 
+                                          VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Package Name -->
+                    <DataGridTemplateColumn Header="{Binding DataContext.Loc[ColPackageName], RelativeSource={RelativeSource AncestorType=UserControl}}" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="🔒 " ToolTip="{Binding BlacklistReason}" Visibility="{Binding IsBlacklisted, Converter={StaticResource BoolToVis}}" Foreground="{StaticResource WarningBrush}" />
+                                    <TextBlock Text="{Binding PackageName}" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Type -->
+                    <DataGridTextColumn Header="{Binding DataContext.Loc[ColType], RelativeSource={RelativeSource AncestorType=UserControl}}" Binding="{Binding TypeLabel}" Width="100" />
+
+                    <!-- Version -->
+                    <DataGridTextColumn Header="{Binding DataContext.Loc[ColVersion], RelativeSource={RelativeSource AncestorType=UserControl}}" Binding="{Binding DisplayVersion}" Width="140" />
+
+                    <!-- Action Quick Status -->
+                    <DataGridTemplateColumn Header="{Binding DataContext.Loc[ColStatus], RelativeSource={RelativeSource AncestorType=UserControl}}" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="8" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#2A2A3D" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsBlacklisted}" Value="True">
+                                                    <Setter Property="Background" Value="#FEF3C7" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding BlacklistReason}" ToolTip="{Binding BlacklistReason}" FontSize="10" Foreground="{StaticResource WarningBrush}" Visibility="{Binding IsBlacklisted, Converter={StaticResource BoolToVis}}"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Fixed Height Package Details Panel (Height="120", Prevents Layout Shifts) -->
+            <Border Grid.Row="4" 
+                    Background="{StaticResource SurfaceVariantBrush}" 
+                    BorderBrush="{StaticResource BorderDarkBrush}" 
+                    BorderThickness="1" 
+                    CornerRadius="6" 
+                    Padding="14">
+                <Grid>
+                    <!-- Fallback message when no package selected -->
+                    <TextBlock Text="{Binding Loc[SelectPackagePrompt]}" 
+                               Foreground="{StaticResource TextSecondaryBrush}" 
+                               FontSize="13" 
+                               HorizontalAlignment="Center" 
+                               VerticalAlignment="Center"
+                               Visibility="{Binding AppManagerVM.SelectedPackage, Converter={x:Static models:NullToVisibilityConverter.Instance}}" />
+
+                    <!-- Package Info Content -->
+                    <Grid Visibility="{Binding AppManagerVM.SelectedPackage, Converter={x:Static models:NotNullToVisibilityConverter.Instance}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding AppManagerVM.SelectedPackage.PackageName}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                            <WrapPanel Margin="0,0,0,4">
+                                <TextBlock Text="{Binding Loc[ColType], StringFormat='{}{0}: '}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding AppManagerVM.SelectedPackage.TypeLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,16,0" />
+
+                                <TextBlock Text="{Binding Loc[ColVersion], StringFormat='{}{0}: '}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding AppManagerVM.SelectedPackageDetails.VersionName}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            </WrapPanel>
+
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Loc[ApkPathLabel]}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding AppManagerVM.SelectedPackageDetails.ApkPath}" FontSize="11" Foreground="{StaticResource AccentBrush}" TextTrimming="CharacterEllipsis" MaxWidth="350"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Actions -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- Restore Button (System App) -->
+                            <Button Content="{Binding Loc[RestoreSystemApp]}" 
+                                    Command="{Binding AppManagerVM.RestorePackageCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Visibility="{Binding AppManagerVM.IsSystemAppSelected, Converter={StaticResource BoolToVis}}"
+                                    Margin="0,0,8,0" />
+
+                            <!-- Uninstall Button -->
+                            <Button Content="{Binding Loc[UninstallSingle]}" 
+                                    Command="{Binding AppManagerVM.UninstallPackageCommand}"
+                                    Style="{StaticResource DangerButtonStyle}"
+                                    IsEnabled="{Binding AppManagerVM.CanUninstallSelectedPackage}" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

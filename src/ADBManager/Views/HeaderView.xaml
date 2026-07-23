@@ -1,0 +1,105 @@
+<UserControl x:Class="ADBManager.Views.HeaderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="70" d:DesignWidth="900">
+    <Border Background="{StaticResource HeaderGradientBrush}" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+        <!-- Logo & App Title -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Width="38" Height="38" CornerRadius="8" Background="#FFFFFF" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="1" Margin="0,0,12,0" Padding="4">
+                <Image Source="/Assets/icon.png" RenderOptions.BitmapScalingMode="HighQuality" Stretch="Uniform" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Loc[AppTitle]}" FontWeight="Bold" FontSize="18" Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding Loc[AppSubtitle]}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- ADB Status & Path Display -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border CornerRadius="16" Padding="14,6" Margin="0,0,10,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#F1F5F9" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SettingsVM.IsAdbReady}" Value="True">
+                                <Setter Property="Background" Value="#D1FAE5" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding SettingsVM.IsAdbReady}" Value="False">
+                                <Setter Property="Background" Value="#FFE4E6" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Status Icon -->
+                    <Ellipse Width="10" Height="10" Margin="0,0,8,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SettingsVM.IsAdbReady}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+
+                    <TextBlock Text="{Binding SettingsVM.StatusText}" 
+                               FontWeight="SemiBold" 
+                               FontSize="12" 
+                               Foreground="{StaticResource TextPrimaryBrush}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Truncated ADB Path -->
+            <TextBlock Text="{Binding SettingsVM.ShortAdbPath}" 
+                       ToolTip="{Binding SettingsVM.AdbPath}"
+                       VerticalAlignment="Center"
+                       FontSize="12" 
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+
+        <!-- Language Switcher & Settings Button -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+            <!-- Fixed-width Flag Language Switcher Area -->
+            <Border Width="92" Height="34" Background="#FFFFFF" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="1" CornerRadius="17" Padding="3" Margin="0,0,10,0">
+                <UniformGrid Columns="2">
+                    <RadioButton Style="{StaticResource FlagSegmentedToggleStyle}"
+                                 Command="{Binding SwitchLanguageCommand}" 
+                                 CommandParameter="vi" 
+                                 ToolTip="Tiếng Việt"
+                                 IsChecked="{Binding IsVietnamese, Mode=OneWay}">
+                        <Image Source="/Assets/vi_flag.png" Width="26" Height="18" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource FlagSegmentedToggleStyle}"
+                                 Command="{Binding SwitchLanguageCommand}" 
+                                 CommandParameter="en" 
+                                 ToolTip="English"
+                                 IsChecked="{Binding IsEnglish, Mode=OneWay}">
+                        <Image Source="/Assets/en_flag.png" Width="26" Height="18" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </RadioButton>
+                </UniformGrid>
+            </Border>
+
+            <Button Content="{Binding Loc[Settings]}" 
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Command="{Binding OpenSettingsDialogCommand}"
+                    MinWidth="135"
+                    HorizontalContentAlignment="Center"
+                    VerticalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</Border>
+</UserControl>

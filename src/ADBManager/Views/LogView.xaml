@@ -1,0 +1,106 @@
+<UserControl x:Class="ADBManager.Views.LogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:models="clr-namespace:ADBManager.Models"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="800">
+
+    <Border Style="{StaticResource CardPanelStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="180" />
+            </Grid.RowDefinitions>
+
+            <!-- Title & Clear Button -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <TextBlock Text="{Binding Loc[LogTitle]}" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                <Button Content="{Binding Loc[ClearLogs]}" 
+                        Command="{Binding LogVM.ClearLogsCommand}"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        HorizontalAlignment="Right" />
+            </Grid>
+
+            <!-- Logs Grid -->
+            <DataGrid Grid.Row="1" 
+                      ItemsSource="{Binding LogVM.Logs}"
+                      SelectedItem="{Binding LogVM.SelectedLog}"
+                      Margin="0,0,0,12">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{Binding DataContext.Loc[LogTime], RelativeSource={RelativeSource AncestorType=UserControl}}" Binding="{Binding FormattedTime}" Width="90" />
+                    <DataGridTextColumn Header="{Binding DataContext.Loc[LogCommand], RelativeSource={RelativeSource AncestorType=UserControl}}" Binding="{Binding Command}" Width="*" />
+                    <DataGridTemplateColumn Header="{Binding DataContext.Loc[LogExitCode], RelativeSource={RelativeSource AncestorType=UserControl}}" Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="8" Padding="6,2" HorizontalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#D1FAE5" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSuccess}" Value="False">
+                                                    <Setter Property="Background" Value="#FFE4E6" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding ExitCode}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSuccess}" Value="False">
+                                                        <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+                <!-- Selected Log Detail Output -->
+                <Border Grid.Row="2" 
+                        Background="{StaticResource SurfaceVariantBrush}"
+                        BorderBrush="{StaticResource BorderDarkBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="{Binding Loc[LogOutputDetails]}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+
+                        <TabControl Grid.Row="1">
+                            <TabItem Header="stdout">
+                                <TextBox Text="{Binding LogVM.SelectedLog.Stdout, Mode=OneWay}" 
+                                         IsReadOnly="True" 
+                                         TextWrapping="Wrap" 
+                                         VerticalScrollBarVisibility="Auto"
+                                         FontFamily="Consolas, Courier New, monospace"
+                                         FontSize="12" />
+                            </TabItem>
+                            <TabItem Header="stderr">
+                                <TextBox Text="{Binding LogVM.SelectedLog.Stderr, Mode=OneWay}" 
+                                         IsReadOnly="True" 
+                                         Foreground="{StaticResource DangerBrush}"
+                                         TextWrapping="Wrap" 
+                                         VerticalScrollBarVisibility="Auto"
+                                         FontFamily="Consolas, Courier New, monospace"
+                                         FontSize="12" />
+                            </TabItem>
+                        </TabControl>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </UserControl>
