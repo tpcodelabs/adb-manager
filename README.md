@@ -23,16 +23,20 @@
 
 - 🔍 **Tự động phát hiện `adb.exe`**: Tự động tìm kiếm theo thứ tự ưu tiên (Đường dẫn đã lưu $\rightarrow$ `ANDROID_HOME`/`ANDROID_SDK_ROOT` $\rightarrow$ Thư mục SDK mặc định $\rightarrow$ Lệnh system `where adb`).
 - 🛡️ **Xác minh ADB an toàn**: Kiểm tra `adb version` trước khi ghi nhận đường dẫn.
-- 📶 **Kết nối ADB qua IP:port**: Kết nối và ngắt kết nối thiết bị Android không dây qua Wi-Fi (ví dụ: `192.168.1.25:5555`).
+- 📶 **Kết nối ADB qua Wi-Fi & mDNS**:
+  - Auto-discover thiết bị Android trong mạng LAN qua mDNS (`_adb-tls-connect._tcp`, `_adb-tls-pairing._tcp`, `_adb._tcp`).
+  - Hỗ trợ ghép nối 6 chữ số (Pairing Code) trực tiếp trong giao diện dialog.
+  - Tự động lưu **Lịch sử IP** gần nhất (lên tới 15 IP) với ComboBox gõ & chọn linh hoạt.
+- 📁 **Trình duyệt Tệp tin (File Explorer)**: Duyệt cây thư mục Android, nhấp chuột phải để **Lưu tệp về PC/Laptop** (`adb pull`).
 - 📱 **Quản lý thiết bị**: Hiển thị danh sách thiết bị kết nối, serial, model và trạng thái (`Đã kết nối`, `Chưa xác thực`, `Ngoại tuyến`). Tự động hiển thị hướng dẫn khi thiết bị rơi vào trạng thái `unauthorized`.
 - 📦 **Quản lý & Tìm kiếm ứng dụng**:
   - Tìm kiếm ứng dụng theo tên package tức thì.
   - Phân loại bộ lọc gọn gàng: **Tất cả ứng dụng**, **Ứng dụng người dùng**, **Ứng dụng hệ thống**.
   - Hiển thị chi tiết Tên package, loại app (`User`/`System`), phiên bản (`versionName`, `versionCode`), và đường dẫn file APK (`pm path`).
+  - **Khóa ứng dụng hệ thống (System Apps)**: Tự động vô hiệu hóa checkbox và tùy chọn gỡ đối với ứng dụng hệ thống để bảo vệ an toàn.
 - 📦 **Cài đặt file APK**: Chọn file `.apk` từ máy tính để cài đặt trực tiếp vào thiết bị (`adb install -r`).
 - ⚠️ **Gỡ ứng dụng an toàn (Safe Uninstall)**:
-  - *Ứng dụng người dùng*: Hộp thoại xác nhận trước khi chạy `adb uninstall`.
-  - *Ứng dụng hệ thống*: Gỡ cho người dùng hiện tại (`pm uninstall --user 0`), yêu cầu đọc cảnh báo nguy hiểm và tích chọn **"Tôi hiểu rủi ro"**.
+  - *Ứng dụng người dùng*: Hộp thoại xác nhận hoặc chuột phải trước khi chạy `adb uninstall`.
   - *Khóa ứng dụng cốt lõi (Blacklist)*: Tự động khóa nút gỡ đối với các gói thiết yếu (SystemUI, Settings, Launcher, Package Installer, Core Framework, Google Play Services...) để tránh làm hỏng thiết bị.
   - *Khôi phục ứng dụng hệ thống*: Cung cấp nút khôi phục (`cmd package install-existing`) cho các ứng dụng hệ thống đã gỡ.
 - 🌐 **Hỗ trợ Đa ngôn ngữ (i18n)**: Chuyển đổi linh hoạt giữa **Tiếng Việt 🇻🇳** và **English 🇬🇧** với icon lá cờ PNG tùy chỉnh (`vi_flag.png`, `en_flag.png`), tự động lưu cấu hình người dùng.
@@ -126,7 +130,7 @@ Các gói ứng dụng sau bị **khóa hoàn toàn tính năng gỡ** để b�
 git clone https://github.com/tpcodelabs/adb-manager.git
 cd adb-manager
 
-# Run Unit Tests (20/20 Test Cases)
+# Run Unit Tests (27/27 Test Cases)
 dotnet test
 
 # Build and Run Application (Window size: 1280x720)
