@@ -86,17 +86,66 @@
                     <DataTemplate>
                         <Grid>
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock Text="{Binding Serial}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                            <!-- Connection Type Icon -->
+                            <Border Grid.Column="0" CornerRadius="8" Width="38" Height="38" Margin="0,0,10,0" VerticalAlignment="Center">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#E0E7FF"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsWifi}" Value="True">
+                                                <Setter Property="Background" Value="#D1FAE5"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding ConnectionIcon}" FontSize="18"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+
+                            <!-- Device Info -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13"
+                                           Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                    <!-- WiFi/USB pill -->
+                                    <Border CornerRadius="4" Padding="5,1" Margin="0,0,6,0">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#EDE9FE"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsWifi}" Value="True">
+                                                        <Setter Property="Background" Value="#DCFCE7"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding ConnectionType}" FontSize="10" FontWeight="SemiBold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#7C3AED"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsWifi}" Value="True">
+                                                            <Setter Property="Foreground" Value="#16A34A"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                    <TextBlock Text="{Binding Serial}" FontSize="11"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis" MaxWidth="150"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
                             </StackPanel>
 
                             <!-- Status Badge -->
-                            <Border Grid.Column="1" CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
+                            <Border Grid.Column="2" CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Background" Value="#FFE4E6" />
@@ -130,6 +179,7 @@
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
+
             </ListBox>
 
             <!-- Unauthorized Warning Banner -->

@@ -75,6 +75,98 @@ namespace ADBManager.ViewModels
             DisconnectCommand = new AsyncRelayCommand(DisconnectAsync, () => !string.IsNullOrEmpty(_adbPath));
         }
 
+        private System.Windows.Threading.DispatcherTimer? _autoPollTimer;
+        private bool _isPolling;
+
+        public void StartAutoPolling()
+        {
+            if (_autoPollTimer == null)
+            {
+                _autoPollTimer = new System.Windows.Threading.DispatcherTimer
+                {
+                    Interval = TimeSpan.FromSeconds(2)
+                };
+                _autoPollTimer.Tick += async (_, _) => await AutoPollDevicesAsync();
+            }
+            if (!_autoPollTimer.IsEnabled)
+            {
+                _autoPollTimer.Start();
+            }
+        }
+
+        public void StopAutoPolling()
+        {
+            _autoPollTimer?.Stop();
+        }
+
+        private async Task AutoPollDevicesAsync()
+        {
+            if (string.IsNullOrEmpty(_adbPath) || IsBusy || _isPolling) return;
+
+            try
+            {
+                _isPolling = true;
+                var list = await _adbService.GetDevicesAsync(_adbPath);
+
+                bool countChanged = list.Count != Devices.Count;
+                bool stateChanged = false;
+
+                if (!countChanged)
+                {
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        var newDev = list[i];
+                        var existingDev = Devices.FirstOrDefault(d => d.Serial == newDev.Serial);
+                        if (existingDev == null || existingDev.State != newDev.State)
+                        {
+                            stateChanged = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (countChanged || stateChanged)
+                {
+                    string? previousSerial = SelectedDevice?.Serial;
+
+                    Devices.Clear();
+                    foreach (var dev in list)
+                    {
+                        dev.Loc = Loc;
+                        Devices.Add(dev);
+                    }
+
+                    if (!string.IsNullOrEmpty(previousSerial))
+                    {
+                        SelectedDevice = Devices.FirstOrDefault(d => d.Serial == previousSerial) ?? Devices.FirstOrDefault();
+                    }
+                    else
+                    {
+                        SelectedDevice = Devices.FirstOrDefault();
+                    }
+
+                    if (Loc != null)
+                    {
+                        StatusMessage = Devices.Count == 0 
+                            ? Loc["NoDevicesConnected"] 
+                            : Loc.GetString("FoundDevicesCount", Devices.Count);
+                    }
+                    else
+                    {
+                        StatusMessage = Devices.Count == 0 ? "Không có thiết bị nào đang kết nối." : $"Đã tìm thấy {Devices.Count} thiết bị.";
+                    }
+                }
+            }
+            catch
+            {
+                // Silently ignore background polling exceptions
+            }
+            finally
+            {
+                _isPolling = false;
+            }
+        }
+
         public void UpdateAdbPath(string? path)
         {
             _adbPath = path;
@@ -85,9 +177,11 @@ namespace ADBManager.ViewModels
             if (!string.IsNullOrEmpty(_adbPath))
             {
                 _ = RefreshDevicesAsync();
+                StartAutoPolling();
             }
             else
             {
+                StopAutoPolling();
                 Devices.Clear();
                 SelectedDevice = null;
             }
@@ -149,12 +243,19 @@ namespace ADBManager.ViewModels
         {
             if (string.IsNullOrEmpty(_adbPath) || string.IsNullOrWhiteSpace(IpPortInput)) return;
 
+            string targetIpPort = IpPortInput.Trim();
+            if (!targetIpPort.Contains(':'))
+            {
+                targetIpPort += ":5555";
+                IpPortInput = targetIpPort;
+            }
+
             try
             {
                 IsBusy = true;
-                StatusMessage = Loc != null ? Loc.GetString("ConnectingTo", IpPortInput) : $"Đang kết nối tới {IpPortInput}...";
+                StatusMessage = Loc != null ? Loc.GetString("ConnectingTo", targetIpPort) : $"Đang kết nối tới {targetIpPort}...";
 
-                var res = await _adbService.ConnectDeviceAsync(_adbPath, IpPortInput);
+                var res = await _adbService.ConnectDeviceAsync(_adbPath, targetIpPort);
                 if (res.IsSuccess)
                 {
                     StatusMessage = Loc != null ? Loc.GetString("ConnectSuccess", IpPortInput) : $"Kết nối thành công tới {IpPortInput}!";

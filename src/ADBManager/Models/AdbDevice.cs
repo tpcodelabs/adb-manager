@@ -16,7 +16,14 @@ namespace ADBManager.Models
         public bool IsUnauthorized => string.Equals(State, "unauthorized", System.StringComparison.OrdinalIgnoreCase);
         public bool IsOffline => string.Equals(State, "offline", System.StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>WiFi if serial looks like an IP:port address (e.g. 192.168.1.5:5555)</summary>
+        public bool IsWifi => Serial.Contains('.') || Serial.Contains(':');
+
+        public string ConnectionIcon => IsWifi ? "📶" : "🔌";
+        public string ConnectionType => IsWifi ? "Wi-Fi" : "USB";
+
         public string DisplayName => !string.IsNullOrWhiteSpace(Model) ? Model : Serial;
+
 
         public string StatusLabel => Loc != null
             ? State.ToLowerInvariant() switch

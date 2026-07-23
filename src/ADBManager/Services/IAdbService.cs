@@ -33,10 +33,13 @@ namespace ADBManager.Services
         Task<AdbCommandResult> ConnectDeviceAsync(string adbPath, string ipPort);
         Task<AdbCommandResult> DisconnectDeviceAsync(string adbPath, string ipPort);
         Task<List<AppPackage>> GetPackagesAsync(string adbPath, string serial, AppFilterType filter);
+        Task<Dictionary<string, string>> GetPackagesVersionCodesAsync(string adbPath, string serial);
         Task<AppPackageDetails> GetPackageDetailsAsync(string adbPath, string serial, string packageName);
         Task<AdbCommandResult> UninstallUserAppAsync(string adbPath, string serial, string packageName);
         Task<AdbCommandResult> UninstallSystemAppAsync(string adbPath, string serial, string packageName);
         Task<AdbCommandResult> RestoreSystemAppAsync(string adbPath, string serial, string packageName);
         Task<AdbCommandResult> InstallApkAsync(string adbPath, string serial, string apkPath);
+        Task<DeviceInfoData> GetDeviceInfoAsync(string adbPath, string serial);
+        Task<List<FileItem>> GetDirectoryFilesAsync(string adbPath, string serial, string path);
     }
 }

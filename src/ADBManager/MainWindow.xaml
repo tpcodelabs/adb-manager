@@ -32,10 +32,16 @@
             <!-- Devices Column (Left) -->
             <views:DeviceListView Grid.Column="0" />
 
-            <!-- Main Tabbed Area (Right) -->
+            <!-- Main Tabbed Area (Right) - MainViewModel is DataContext for all tabs -->
             <TabControl Grid.Column="1" SelectedIndex="{Binding SelectedTabIndex}">
                 <TabItem Header="{Binding Loc[TabApps]}">
                     <views:AppManagerView />
+                </TabItem>
+                <TabItem Header="{Binding Loc[TabDeviceInfo]}">
+                    <views:DeviceInfoView />
+                </TabItem>
+                <TabItem Header="{Binding Loc[TabExplorer]}">
+                    <views:ExplorerView />
                 </TabItem>
                 <TabItem Header="{Binding Loc[TabLogs]}">
                     <views:LogView />

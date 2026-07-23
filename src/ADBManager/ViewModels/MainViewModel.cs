@@ -10,6 +10,8 @@ namespace ADBManager.ViewModels
         public SettingsViewModel SettingsVM { get; }
         public DeviceViewModel DeviceVM { get; }
         public AppManagerViewModel AppManagerVM { get; }
+        public DeviceInfoViewModel DeviceInfoVM { get; }
+        public ExplorerViewModel ExplorerVM { get; }
         public LogViewModel LogVM { get; }
 
         private int _selectedTabIndex;
@@ -36,6 +38,8 @@ namespace ADBManager.ViewModels
             SettingsVM = new SettingsViewModel(adbDetector, settingsService, Loc);
             DeviceVM = new DeviceViewModel(adbService, Loc);
             AppManagerVM = new AppManagerViewModel(adbService, Loc);
+            DeviceInfoVM = new DeviceInfoViewModel(adbService, Loc);
+            ExplorerVM = new ExplorerViewModel(adbService, Loc);
 
             Loc.OnLanguageChanged += (_, _) =>
             {
@@ -51,15 +55,19 @@ namespace ADBManager.ViewModels
             {
                 DeviceVM.UpdateAdbPath(path);
                 AppManagerVM.SetAdbPathAndDevice(path, DeviceVM.SelectedDevice);
+                DeviceInfoVM.SetAdbPathAndDevice(path, DeviceVM.SelectedDevice);
+                ExplorerVM.SetAdbPathAndDevice(path, DeviceVM.SelectedDevice);
             };
 
             // Wiring Device Selection
             DeviceVM.OnDeviceSelected += device =>
             {
                 AppManagerVM.SetAdbPathAndDevice(SettingsVM.AdbPath, device);
+                DeviceInfoVM.SetAdbPathAndDevice(SettingsVM.AdbPath, device);
+                ExplorerVM.SetAdbPathAndDevice(SettingsVM.AdbPath, device);
             };
 
-            OpenSettingsDialogCommand = new RelayCommand(() => SelectedTabIndex = 2);
+            OpenSettingsDialogCommand = new RelayCommand(() => SelectedTabIndex = 4);
             SwitchLanguageCommand = new RelayCommand(lang =>
             {
                 if (lang is string langStr && !string.IsNullOrEmpty(langStr))

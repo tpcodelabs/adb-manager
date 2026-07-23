@@ -1,0 +1,215 @@
+<UserControl x:Class="ADBManager.Views.ExplorerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:models="clr-namespace:ADBManager.Models"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="900">
+
+    <UserControl.Resources>
+        <models:BindingProxy x:Key="Proxy" DataContext="{Binding}" />
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource CardPanelStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding Loc[ExplorerTitle]}" FontWeight="Bold" FontSize="16"
+                           Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="{Binding Loc[Refresh]}" Command="{Binding ExplorerVM.RefreshCommand}"
+                        Style="{StaticResource SecondaryButtonStyle}" Padding="12,7"/>
+            </Grid>
+
+            <!-- Address Bar + Nav Buttons -->
+            <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="{StaticResource BorderDarkBrush}"
+                    BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0" Content="{Binding Loc[GoUp]}" Command="{Binding ExplorerVM.GoUpCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" Margin="0,0,6,0" FontSize="12"/>
+                    <Button Grid.Column="1" Content="{Binding Loc[HomeFolder]}" Command="{Binding ExplorerVM.GoHomeCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" Margin="0,0,6,0" FontSize="12"/>
+                    <Button Grid.Column="2" Content="{Binding Loc[RootFolder]}" Command="{Binding ExplorerVM.GoRootCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" Margin="0,0,10,0" FontSize="12"/>
+
+                    <TextBlock Grid.Column="3" Text="{Binding Loc[AddressPath]}" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+
+                    <TextBox Grid.Column="4" Text="{Binding ExplorerVM.CurrentPath, UpdateSourceTrigger=LostFocus}"
+                             VerticalContentAlignment="Center" FontSize="13" FontFamily="Consolas"
+                             BorderThickness="1" BorderBrush="{StaticResource BorderDarkBrush}" Padding="8,4"/>
+
+                    <Button Grid.Column="5" Content="→ Go" Command="{Binding ExplorerVM.NavigateToPathCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}" Padding="12,6" Margin="6,0,0,0" FontSize="12"/>
+                </Grid>
+            </Border>
+
+            <!-- File List -->
+            <Grid Grid.Row="2">
+
+                <!-- Loading Overlay -->
+                <Border Background="#CCFFFFFF" CornerRadius="10" Panel.ZIndex="10"
+                        Visibility="{Binding ExplorerVM.IsLoading, Converter={StaticResource BoolToVis}}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="⏳" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <TextBlock Text="{Binding Loc[LoadingFiles]}" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Empty / No Device placeholder -->
+                <Border Background="#FFFFFF" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="1" CornerRadius="12"
+                        Padding="32" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Visibility="{Binding ExplorerVM.HasActiveDevice, Converter={x:Static models:NullToVisibilityConverter.Instance}}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="📁" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                        <TextBlock Text="{Binding Loc[NoDeviceSelectedInfo]}" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Main File DataGrid -->
+                <Border Background="#FFFFFF" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="1" CornerRadius="12"
+                        Visibility="{Binding ExplorerVM.HasActiveDevice, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Search in directory -->
+                        <Border Grid.Row="0" Padding="12,10" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="0,0,0,1">
+                            <TextBox Text="{Binding ExplorerVM.SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     Tag="{Binding Loc[SearchPlaceholder]}"
+                                     ToolTip="{Binding Loc[SearchPlaceholder]}"
+                                     Padding="10,7"/>
+                        </Border>
+
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding ExplorerVM.FilteredFiles}"
+                                  SelectedItem="{Binding ExplorerVM.SelectedFile, Mode=TwoWay}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserSortColumns="True"
+                                  SelectionMode="Single">
+
+                            <DataGrid.InputBindings>
+                                <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding ExplorerVM.OpenItemCommand}"/>
+                            </DataGrid.InputBindings>
+
+                            <DataGrid.Columns>
+                                <!-- Icon -->
+                                <DataGridTextColumn Width="36" CanUserSort="False">
+                                    <DataGridTextColumn.Binding>
+                                        <Binding Path="Icon"/>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+
+                                <!-- Name -->
+                                <DataGridTextColumn Width="*" SortMemberPath="Name">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding DataContext.Loc[ColFileName], Source={StaticResource Proxy}}"/>
+                                    </DataGridTextColumn.Header>
+                                    <DataGridTextColumn.Binding>
+                                        <Binding Path="Name"/>
+                                    </DataGridTextColumn.Binding>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsDirectory}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <!-- Size -->
+                                <DataGridTextColumn Width="100" SortMemberPath="SizeBytes">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding DataContext.Loc[ColFileSize], Source={StaticResource Proxy}}"/>
+                                    </DataGridTextColumn.Header>
+                                    <DataGridTextColumn.Binding>
+                                        <Binding Path="DisplaySize"/>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+
+                                <!-- Type -->
+                                <DataGridTextColumn Width="90">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding DataContext.Loc[ColFileType], Source={StaticResource Proxy}}"/>
+                                    </DataGridTextColumn.Header>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsDirectory}" Value="True">
+                                                    <Setter Property="Text" Value="📁 Folder"/>
+                                                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsDirectory}" Value="False">
+                                                    <Setter Property="Text" Value="📄 File"/>
+                                                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                    <DataGridTextColumn.Binding>
+                                        <Binding Path="IsDirectory"/>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+
+                                <!-- Date Modified -->
+                                <DataGridTextColumn Width="140" SortMemberPath="DateModified">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding DataContext.Loc[ColFileDate], Source={StaticResource Proxy}}"/>
+                                    </DataGridTextColumn.Header>
+                                    <DataGridTextColumn.Binding>
+                                        <Binding Path="DateModified"/>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+
+                                <!-- Permissions -->
+                                <DataGridTextColumn Width="120" SortMemberPath="Permissions">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding DataContext.Loc[ColFilePermissions], Source={StaticResource Proxy}}"/>
+                                    </DataGridTextColumn.Header>
+                                    <DataGridTextColumn.Binding>
+                                        <Binding Path="Permissions"/>
+                                    </DataGridTextColumn.Binding>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontFamily" Value="Consolas"/>
+                                            <Setter Property="FontSize" Value="11"/>
+                                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

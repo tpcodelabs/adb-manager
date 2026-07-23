@@ -19,7 +19,7 @@
                     Padding="16" 
                     Margin="0,0,0,18">
                 <StackPanel>
-                    <TextBlock Text="{Binding Loc[LanguageLabel]}" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,12,0"/>
+                    <TextBlock Text="{Binding Loc[LanguageLabel]}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12"/>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -32,17 +32,22 @@
                                      Style="{StaticResource LanguageCardOptionStyle}"
                                      Command="{Binding SwitchLanguageCommand}"
                                      CommandParameter="vi"
-                                     IsChecked="{Binding DataContext.IsVietnamese, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}">
-                            <Border Padding="12,10">
-                                <StackPanel Orientation="Horizontal">
-                                    <Border CornerRadius="4" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Image Source="/Assets/vi_flag.png" Width="30" Height="20" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                     IsChecked="{Binding DataContext.IsVietnamese, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}">
+                            <Border Padding="14,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" CornerRadius="4" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <Image Source="/Assets/vi_flag.png" Width="32" Height="22" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
                                     </Border>
-                                    <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="Tiếng Việt" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" />
-                                        <TextBlock Text="{Binding Loc[LangVietnameseDesc]}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding Loc[LangVietnameseDesc]}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
                                     </StackPanel>
-                                </StackPanel>
+                                </Grid>
                             </Border>
                         </RadioButton>
 
@@ -51,17 +56,22 @@
                                      Style="{StaticResource LanguageCardOptionStyle}"
                                      Command="{Binding SwitchLanguageCommand}"
                                      CommandParameter="en"
-                                     IsChecked="{Binding DataContext.IsEnglish, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}">
-                            <Border Padding="12,10">
-                                <StackPanel Orientation="Horizontal">
-                                    <Border CornerRadius="4" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Image Source="/Assets/en_flag.png" Width="30" Height="20" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                     IsChecked="{Binding DataContext.IsEnglish, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}">
+                            <Border Padding="14,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" CornerRadius="4" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <Image Source="/Assets/en_flag.png" Width="32" Height="22" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
                                     </Border>
-                                    <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="English" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" />
-                                        <TextBlock Text="{Binding Loc[LangEnglishDesc]}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding Loc[LangEnglishDesc]}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
                                     </StackPanel>
-                                </StackPanel>
+                                </Grid>
                             </Border>
                         </RadioButton>
                     </Grid>

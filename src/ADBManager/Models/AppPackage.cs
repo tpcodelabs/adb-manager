@@ -33,8 +33,36 @@ namespace ADBManager.Models
 
         public string PackageName { get; set; } = string.Empty;
         public bool IsSystemApp { get; set; }
-        public string VersionName { get; set; } = string.Empty;
-        public string VersionCode { get; set; } = string.Empty;
+        private string _versionName = string.Empty;
+        public string VersionName
+        {
+            get => _versionName;
+            set
+            {
+                if (_versionName != value)
+                {
+                    _versionName = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(DisplayVersion));
+                }
+            }
+        }
+
+        private string _versionCode = string.Empty;
+        public string VersionCode
+        {
+            get => _versionCode;
+            set
+            {
+                if (_versionCode != value)
+                {
+                    _versionCode = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(DisplayVersion));
+                }
+            }
+        }
+
         public string ApkPath { get; set; } = string.Empty;
         public bool IsBlacklisted { get; set; }
 
@@ -63,10 +91,17 @@ namespace ADBManager.Models
         {
             get
             {
-                string vName = string.IsNullOrWhiteSpace(VersionName) ? (Loc != null ? Loc["Unknown"] : "Chưa rõ") : VersionName;
-                return !string.IsNullOrEmpty(VersionCode) && VersionCode != "Chưa rõ" && VersionCode != "Unknown"
-                    ? $"{vName} ({VersionCode})"
-                    : vName;
+                bool hasName = !string.IsNullOrWhiteSpace(VersionName) && VersionName != "Chưa rõ" && VersionName != "Unknown";
+                bool hasCode = !string.IsNullOrWhiteSpace(VersionCode) && VersionCode != "Chưa rõ" && VersionCode != "Unknown";
+
+                if (hasName && hasCode)
+                    return $"{VersionName} ({VersionCode})";
+                if (hasName)
+                    return VersionName;
+                if (hasCode)
+                    return $"v{VersionCode}";
+
+                return Loc != null ? Loc["Unknown"] : "Chưa rõ";
             }
         }
 
