@@ -52,14 +52,12 @@ namespace ADBManager.Views
         {
             IsConfirmed = true;
             DialogResult = true;
-            Close();
         }
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e)
         {
             IsConfirmed = false;
             DialogResult = false;
-            Close();
         }
     }
 }

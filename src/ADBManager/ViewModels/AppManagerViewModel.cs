@@ -372,26 +372,26 @@ namespace ADBManager.ViewModels
                 return;
             }
 
-            bool confirmed = false;
-            if (pkg.IsSystemApp)
-            {
-                if (ConfirmSystemUninstallHandler != null)
-                {
-                    confirmed = await ConfirmSystemUninstallHandler(pkg);
-                }
-            }
-            else
-            {
-                if (ConfirmUserUninstallHandler != null)
-                {
-                    confirmed = await ConfirmUserUninstallHandler(pkg);
-                }
-            }
-
-            if (!confirmed) return;
-
             try
             {
+                bool confirmed = false;
+                if (pkg.IsSystemApp)
+                {
+                    if (ConfirmSystemUninstallHandler != null)
+                    {
+                        confirmed = await ConfirmSystemUninstallHandler(pkg);
+                    }
+                }
+                else
+                {
+                    if (ConfirmUserUninstallHandler != null)
+                    {
+                        confirmed = await ConfirmUserUninstallHandler(pkg);
+                    }
+                }
+
+                if (!confirmed) return;
+
                 IsLoading = true;
                 StatusMessage = Loc != null ? Loc.GetString("UninstallingApp", pkg.PackageName) : $"Đang gỡ ứng dụng {pkg.PackageName}...";
 

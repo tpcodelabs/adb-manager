@@ -29,14 +29,21 @@ namespace ADBManager
 
             Dispatcher.Invoke(() =>
             {
-                var mainVm = DataContext as MainViewModel;
-                var dialog = new ConfirmUninstallWindow(package, mainVm?.Loc)
+                try
                 {
-                    Owner = this
-                };
+                    var mainVm = DataContext as MainViewModel;
+                    var dialog = new ConfirmUninstallWindow(package, mainVm?.Loc)
+                    {
+                        Owner = this
+                    };
 
-                bool? result = dialog.ShowDialog();
-                tcs.SetResult(result == true && dialog.IsConfirmed);
+                    bool? result = dialog.ShowDialog();
+                    tcs.SetResult(result == true && dialog.IsConfirmed);
+                }
+                catch (System.Exception ex)
+                {
+                    tcs.SetResult(false);
+                }
             });
 
             return tcs.Task;
