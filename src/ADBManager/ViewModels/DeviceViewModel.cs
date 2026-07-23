@@ -58,12 +58,18 @@ namespace ADBManager.ViewModels
         public ICommand ConnectCommand { get; }
         public ICommand DisconnectCommand { get; }
 
+        private readonly ISettingsService? _settingsService;
+        public ObservableCollection<string> IpHistory { get; } = new();
+
         public ILocalizationService? Loc { get; }
 
-        public DeviceViewModel(IAdbService adbService, ILocalizationService? loc = null)
+        public DeviceViewModel(IAdbService adbService, ILocalizationService? loc = null, ISettingsService? settingsService = null)
         {
             _adbService = adbService;
+            _settingsService = settingsService;
             Loc = loc;
+
+            LoadHistory();
 
             if (Loc != null)
             {
@@ -73,6 +79,30 @@ namespace ADBManager.ViewModels
             RefreshDevicesCommand = new AsyncRelayCommand(RefreshDevicesAsync, () => !string.IsNullOrEmpty(_adbPath));
             ConnectCommand = new AsyncRelayCommand(ConnectAsync, () => !string.IsNullOrEmpty(_adbPath) && !string.IsNullOrWhiteSpace(IpPortInput));
             DisconnectCommand = new AsyncRelayCommand(DisconnectAsync, () => !string.IsNullOrEmpty(_adbPath));
+        }
+
+        public void LoadHistory()
+        {
+            if (_settingsService == null) return;
+            try
+            {
+                var settings = _settingsService.LoadSettings();
+                IpHistory.Clear();
+                foreach (var ip in settings.RecentIpHistory)
+                {
+                    IpHistory.Add(ip);
+                }
+            }
+            catch { }
+        }
+
+        public async Task AddToHistoryAsync(string ipPort)
+        {
+            if (_settingsService != null)
+            {
+                await _settingsService.AddIpHistoryAsync(ipPort);
+                LoadHistory();
+            }
         }
 
         private System.Windows.Threading.DispatcherTimer? _autoPollTimer;
@@ -259,6 +289,7 @@ namespace ADBManager.ViewModels
                 if (res.IsSuccess)
                 {
                     StatusMessage = Loc != null ? Loc.GetString("ConnectSuccess", IpPortInput) : $"Kết nối thành công tới {IpPortInput}!";
+                    await AddToHistoryAsync(targetIpPort);
                     await RefreshDevicesAsync();
                 }
                 else

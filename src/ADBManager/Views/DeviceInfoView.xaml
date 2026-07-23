@@ -41,7 +41,7 @@
                     Padding="32"
                     HorizontalAlignment="Center" 
                     VerticalAlignment="Center"
-                    Visibility="{Binding DeviceInfoVM.HasActiveDevice, Converter={StaticResource BoolToVis}, ConverterParameter=Inverse}">
+                    Visibility="{Binding DeviceInfoVM.HasActiveDevice, Converter={StaticResource InverseBoolToVis}}">
                 <StackPanel HorizontalAlignment="Center">
                     <TextBlock Text="📱" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                     <TextBlock Text="{Binding Loc[NoDeviceSelectedInfo]}" FontWeight="SemiBold" FontSize="14" 
@@ -50,7 +50,8 @@
             </Border>
 
             <!-- Specs Cards Grid -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding DeviceInfoVM.HasActiveDevice, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />

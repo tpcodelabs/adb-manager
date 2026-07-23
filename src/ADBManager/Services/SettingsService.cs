@@ -53,5 +53,22 @@ namespace ADBManager.Services
                 // Ignore save errors
             }
         }
+
+        public async Task AddIpHistoryAsync(string ipPort)
+        {
+            if (string.IsNullOrWhiteSpace(ipPort)) return;
+            string clean = ipPort.Trim();
+
+            var settings = LoadSettings();
+            settings.RecentIpHistory.RemoveAll(x => string.Equals(x, clean, StringComparison.OrdinalIgnoreCase));
+            settings.RecentIpHistory.Insert(0, clean);
+
+            if (settings.RecentIpHistory.Count > 15)
+            {
+                settings.RecentIpHistory = settings.RecentIpHistory.GetRange(0, 15);
+            }
+
+            await SaveSettingsAsync(settings);
+        }
     }
 }

@@ -112,6 +112,17 @@
                                   CanUserSortColumns="True"
                                   SelectionMode="Single">
 
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="{Binding DataContext.Loc[SaveToPc], Source={StaticResource Proxy}}"
+                                              Command="{Binding DataContext.ExplorerVM.SaveFileToPcCommand, Source={StaticResource Proxy}}"
+                                              CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=ContextMenu}, Path=PlacementTarget.SelectedItem}"/>
+                                    <Separator/>
+                                    <MenuItem Header="📁 Mở (Open)" 
+                                              Command="{Binding DataContext.ExplorerVM.OpenItemCommand, Source={StaticResource Proxy}}"/>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+
                             <DataGrid.InputBindings>
                                 <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding ExplorerVM.OpenItemCommand}"/>
                             </DataGrid.InputBindings>

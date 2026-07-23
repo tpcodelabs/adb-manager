@@ -37,6 +37,9 @@
                 <TabItem Header="{Binding Loc[TabApps]}">
                     <views:AppManagerView />
                 </TabItem>
+                <TabItem Header="{Binding Loc[TabWifi]}">
+                    <views:WifiView />
+                </TabItem>
                 <TabItem Header="{Binding Loc[TabDeviceInfo]}">
                     <views:DeviceInfoView />
                 </TabItem>

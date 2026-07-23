@@ -12,6 +12,7 @@ namespace ADBManager.ViewModels
         public AppManagerViewModel AppManagerVM { get; }
         public DeviceInfoViewModel DeviceInfoVM { get; }
         public ExplorerViewModel ExplorerVM { get; }
+        public WifiViewModel WifiVM { get; }
         public LogViewModel LogVM { get; }
 
         private int _selectedTabIndex;
@@ -31,15 +32,20 @@ namespace ADBManager.ViewModels
             IAdbService adbService,
             IAdbDetector adbDetector,
             ISettingsService settingsService,
-            ILocalizationService? localizationService = null)
+            ILocalizationService? localizationService = null,
+            IMdnsWifiService? mdnsService = null)
         {
             Loc = localizationService ?? new LocalizationService(settingsService);
             LogVM = new LogViewModel();
             SettingsVM = new SettingsViewModel(adbDetector, settingsService, Loc);
-            DeviceVM = new DeviceViewModel(adbService, Loc);
+            DeviceVM = new DeviceViewModel(adbService, Loc, settingsService);
             AppManagerVM = new AppManagerViewModel(adbService, Loc);
             DeviceInfoVM = new DeviceInfoViewModel(adbService, Loc);
             ExplorerVM = new ExplorerViewModel(adbService, Loc);
+
+            var mdns = mdnsService ?? new MdnsWifiService(adbService);
+            WifiVM = new WifiViewModel(mdns, adbService, Loc, settingsService);
+            WifiVM.OnDeviceConnectedCallback = () => _ = DeviceVM.RefreshDevicesAsync();
 
             Loc.OnLanguageChanged += (_, _) =>
             {
@@ -57,6 +63,7 @@ namespace ADBManager.ViewModels
                 AppManagerVM.SetAdbPathAndDevice(path, DeviceVM.SelectedDevice);
                 DeviceInfoVM.SetAdbPathAndDevice(path, DeviceVM.SelectedDevice);
                 ExplorerVM.SetAdbPathAndDevice(path, DeviceVM.SelectedDevice);
+                WifiVM.UpdateAdbPath(path);
             };
 
             // Wiring Device Selection
@@ -67,7 +74,7 @@ namespace ADBManager.ViewModels
                 ExplorerVM.SetAdbPathAndDevice(SettingsVM.AdbPath, device);
             };
 
-            OpenSettingsDialogCommand = new RelayCommand(() => SelectedTabIndex = 4);
+            OpenSettingsDialogCommand = new RelayCommand(() => SelectedTabIndex = 5);
             SwitchLanguageCommand = new RelayCommand(lang =>
             {
                 if (lang is string langStr && !string.IsNullOrEmpty(langStr))

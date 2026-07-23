@@ -70,6 +70,9 @@ namespace ADBManager.ViewModels
         public ICommand RefreshCommand { get; }
         public ICommand NavigateToPathCommand { get; }
         public ICommand OpenItemCommand { get; }
+        public ICommand SaveFileToPcCommand { get; }
+
+        public Func<FileItem, string?>? SaveFileDialogFunc { get; set; }
 
         public ExplorerViewModel(IAdbService adbService, ILocalizationService loc)
         {
@@ -88,6 +91,7 @@ namespace ADBManager.ViewModels
             RefreshCommand = new AsyncRelayCommand(() => LoadDirectoryAsync(CurrentPath), () => HasActiveDevice);
             NavigateToPathCommand = new AsyncRelayCommand(() => LoadDirectoryAsync(CurrentPath), () => HasActiveDevice);
             OpenItemCommand = new AsyncRelayCommand(OpenSelectedAsync, () => HasActiveDevice && SelectedFile != null);
+            SaveFileToPcCommand = new AsyncRelayCommand(async (param) => await SaveFileToPcAsync(param as FileItem), _ => HasActiveDevice);
         }
 
         public void SetAdbPathAndDevice(string? adbPath, AdbDevice? device)
@@ -184,6 +188,65 @@ namespace ADBManager.ViewModels
             foreach (var item in items)
             {
                 FilteredFiles.Add(item);
+            }
+        }
+
+        public async Task SaveFileToPcAsync(FileItem? target = null)
+        {
+            var item = target ?? SelectedFile;
+            if (item == null || !HasActiveDevice || string.IsNullOrEmpty(_adbPath) || _activeDevice == null) return;
+
+            string? localSavePath = null;
+            if (SaveFileDialogFunc != null)
+            {
+                localSavePath = SaveFileDialogFunc(item);
+            }
+            else
+            {
+                var dialog = new Microsoft.Win32.SaveFileDialog
+                {
+                    FileName = item.Name,
+                    Title = Loc != null ? Loc["SaveToPc"] : "Lưu tệp về PC/Laptop"
+                };
+
+                if (dialog.ShowDialog() == true)
+                {
+                    localSavePath = dialog.FileName;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(localSavePath)) return;
+
+            try
+            {
+                IsLoading = true;
+                StatusMessage = Loc != null 
+                    ? Loc.GetString("SavingFileToPc", item.Name) 
+                    : $"Đang lưu tệp {item.Name} về PC/Laptop...";
+
+                var res = await _adbService.PullFileAsync(_adbPath, _activeDevice.Serial, item.FullPath, localSavePath);
+                if (res.IsSuccess)
+                {
+                    StatusMessage = Loc != null 
+                        ? Loc.GetString("SaveFileSuccess", item.Name) 
+                        : $"Đã lưu thành công tệp {item.Name} về PC!";
+                }
+                else
+                {
+                    StatusMessage = Loc != null 
+                        ? Loc.GetString("SaveFileError", res.RawError.Trim()) 
+                        : $"Lỗi khi lưu tệp: {res.RawError.Trim()}";
+                }
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = Loc != null 
+                    ? Loc.GetString("SaveFileError", ex.Message) 
+                    : $"Lỗi lưu tệp: {ex.Message}";
+            }
+            finally
+            {
+                IsLoading = false;
             }
         }
     }

@@ -12,6 +12,7 @@
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
             <models:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
             <models:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
+            <models:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

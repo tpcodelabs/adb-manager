@@ -31,6 +31,8 @@ namespace ADBManager.ViewModels
                     OnPropertyChanged(nameof(IsSystemAppSelected));
                     OnPropertyChanged(nameof(UninstallPackageCommand));
                     OnPropertyChanged(nameof(RestorePackageCommand));
+                    (UninstallPackageCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
+                    (RestorePackageCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
                     System.Windows.Input.CommandManager.InvalidateRequerySuggested();
                     _ = LoadPackageDetailsAsync(value);
                 }
@@ -95,7 +97,7 @@ namespace ADBManager.ViewModels
                     bool select = value.Value;
                     foreach (var pkg in FilteredPackages)
                     {
-                        pkg.IsSelected = select;
+                        pkg.IsSelected = select && pkg.CanUninstall;
                     }
                     UpdateSelectedCount();
                 }
@@ -123,7 +125,7 @@ namespace ADBManager.ViewModels
 
         public bool HasSelectedPackages => SelectedCount > 0 && _activeDevice?.IsOnline == true;
 
-        public bool CanUninstallSelectedPackage => SelectedPackage != null && !SelectedPackage.IsBlacklisted && _activeDevice?.IsOnline == true;
+        public bool CanUninstallSelectedPackage => SelectedPackage != null && SelectedPackage.CanUninstall && _activeDevice?.IsOnline == true;
         public bool IsSystemAppSelected => SelectedPackage?.IsSystemApp == true;
 
         // Dialog Handlers
@@ -384,12 +386,20 @@ namespace ADBManager.ViewModels
                     {
                         confirmed = await ConfirmSystemUninstallHandler(pkg);
                     }
+                    else
+                    {
+                        confirmed = true;
+                    }
                 }
                 else
                 {
                     if (ConfirmUserUninstallHandler != null)
                     {
                         confirmed = await ConfirmUserUninstallHandler(pkg);
+                    }
+                    else
+                    {
+                        confirmed = true;
                     }
                 }
 

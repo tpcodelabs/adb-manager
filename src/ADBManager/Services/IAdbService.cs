@@ -32,6 +32,7 @@ namespace ADBManager.Services
         Task<List<AdbDevice>> GetDevicesAsync(string adbPath);
         Task<AdbCommandResult> ConnectDeviceAsync(string adbPath, string ipPort);
         Task<AdbCommandResult> DisconnectDeviceAsync(string adbPath, string ipPort);
+        Task<AdbCommandResult> PairDeviceAsync(string adbPath, string ipPort, string pairingCode);
         Task<List<AppPackage>> GetPackagesAsync(string adbPath, string serial, AppFilterType filter);
         Task<Dictionary<string, string>> GetPackagesVersionCodesAsync(string adbPath, string serial);
         Task<AppPackageDetails> GetPackageDetailsAsync(string adbPath, string serial, string packageName);
@@ -41,5 +42,6 @@ namespace ADBManager.Services
         Task<AdbCommandResult> InstallApkAsync(string adbPath, string serial, string apkPath);
         Task<DeviceInfoData> GetDeviceInfoAsync(string adbPath, string serial);
         Task<List<FileItem>> GetDirectoryFilesAsync(string adbPath, string serial, string path);
+        Task<AdbCommandResult> PullFileAsync(string adbPath, string serial, string remotePath, string localPath);
     }
 }

@@ -18,7 +18,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="120" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <!-- Top Actions: APK Installation & Refresh -->
@@ -77,9 +77,19 @@
             <!-- Package DataGrid (Fixed Star Height, No Layout Jumping) -->
             <DataGrid Grid.Row="3" 
                       ItemsSource="{Binding AppManagerVM.FilteredPackages}"
-                      SelectedItem="{Binding AppManagerVM.SelectedPackage}"
+                      SelectedItem="{Binding AppManagerVM.SelectedPackage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                       MinHeight="250"
                       Margin="0,0,0,12">
+
+                <DataGrid.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="{Binding DataContext.Loc[UninstallSingle], Source={StaticResource Proxy}}"
+                                  Command="{Binding DataContext.AppManagerVM.UninstallPackageCommand, Source={StaticResource Proxy}}"
+                                  IsEnabled="{Binding DataContext.AppManagerVM.CanUninstallSelectedPackage, Source={StaticResource Proxy}}"/>
+                        <MenuItem Header="{Binding DataContext.Loc[RestoreSystemApp], Source={StaticResource Proxy}}"
+                                  Command="{Binding DataContext.AppManagerVM.RestorePackageCommand, Source={StaticResource Proxy}}"/>
+                    </ContextMenu>
+                </DataGrid.ContextMenu>
                 <DataGrid.Columns>
                     <!-- Checkbox Selection Column for User Apps / Multi Select -->
                     <DataGridTemplateColumn Width="45">
@@ -159,12 +169,7 @@
 
                     <!-- Package Info Content -->
                     <Grid Visibility="{Binding AppManagerVM.SelectedPackage, Converter={x:Static models:NotNullToVisibilityConverter.Instance}}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding AppManagerVM.SelectedPackage.PackageName}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                             <WrapPanel Margin="0,0,0,4">
                                 <TextBlock Text="{Binding Loc[ColType], StringFormat='{}{0}: '}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
@@ -176,24 +181,8 @@
 
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Loc[ApkPathLabel]}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
-                                <TextBlock Text="{Binding AppManagerVM.SelectedPackageDetails.ApkPath}" FontSize="11" Foreground="{StaticResource AccentBrush}" TextTrimming="CharacterEllipsis" MaxWidth="350"/>
+                                <TextBlock Text="{Binding AppManagerVM.SelectedPackageDetails.ApkPath}" FontSize="11" Foreground="{StaticResource AccentBrush}" TextTrimming="CharacterEllipsis" MaxWidth="500"/>
                             </StackPanel>
-                        </StackPanel>
-
-                        <!-- Actions -->
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <!-- Restore Button (System App) -->
-                            <Button Content="{Binding Loc[RestoreSystemApp]}" 
-                                    Command="{Binding AppManagerVM.RestorePackageCommand}"
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    Visibility="{Binding AppManagerVM.IsSystemAppSelected, Converter={StaticResource BoolToVis}}"
-                                    Margin="0,0,8,0" />
-
-                            <!-- Uninstall Button -->
-                            <Button Content="{Binding Loc[UninstallSingle]}" 
-                                    Command="{Binding AppManagerVM.UninstallPackageCommand}"
-                                    Style="{StaticResource DangerButtonStyle}"
-                                    IsEnabled="{Binding AppManagerVM.CanUninstallSelectedPackage}" />
                         </StackPanel>
                     </Grid>
                 </Grid>

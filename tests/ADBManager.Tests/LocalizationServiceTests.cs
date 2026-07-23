@@ -16,6 +16,15 @@ namespace ADBManager.Tests
             Settings = settings;
             return Task.CompletedTask;
         }
+
+        public Task AddIpHistoryAsync(string ipPort)
+        {
+            if (!Settings.RecentIpHistory.Contains(ipPort))
+            {
+                Settings.RecentIpHistory.Insert(0, ipPort);
+            }
+            return Task.CompletedTask;
+        }
     }
 
     public class LocalizationServiceTests

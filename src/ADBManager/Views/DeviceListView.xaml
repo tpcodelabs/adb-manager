@@ -30,9 +30,10 @@
             <StackPanel Grid.Row="1" Margin="0,0,0,14">
                 <TextBlock Text="{Binding Loc[IpPortLabel]}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                 <Grid Margin="0,0,0,6">
-                    <TextBox Text="{Binding DeviceVM.IpPortInput, UpdateSourceTrigger=PropertyChanged}" 
-                             Tag="{Binding Loc[IpPortPlaceholder]}"
-                             ToolTip="{Binding Loc[IpPortPlaceholder]}" />
+                    <ComboBox Text="{Binding DeviceVM.IpPortInput, UpdateSourceTrigger=PropertyChanged}" 
+                              ItemsSource="{Binding DeviceVM.IpHistory}"
+                              IsEditable="True"
+                              ToolTip="{Binding Loc[IpPortPlaceholder]}" />
                 </Grid>
                 <UniformGrid Columns="2">
                     <Button Content="{Binding Loc[Connect]}" 

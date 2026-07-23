@@ -16,20 +16,28 @@ namespace ADBManager.Services
 
         public async Task<AdbCommandResult> RunAdbAsync(string adbPath, IEnumerable<string> args, CancellationToken ct = default)
         {
+            var argList = args.ToList();
+            string commandText;
+            if (argList.Count >= 3 && string.Equals(argList[0], "pair", StringComparison.OrdinalIgnoreCase))
+            {
+                commandText = $"adb pair {argList[1]} [REDACTED]";
+            }
+            else
+            {
+                commandText = $"adb {string.Join(" ", argList)}";
+            }
+
             if (string.IsNullOrWhiteSpace(adbPath) || !File.Exists(adbPath))
             {
                 var failResult = new AdbCommandResult
                 {
-                    Command = $"adb {string.Join(" ", args)}",
+                    Command = commandText,
                     Stderr = "Đường dẫn adb.exe không tồn tại hoặc chưa được chọn.",
                     ExitCode = -1
                 };
                 LogResult(failResult);
                 return failResult;
             }
-
-            var argList = args.ToList();
-            string commandText = $"adb {string.Join(" ", argList)}";
 
             try
             {
@@ -81,6 +89,24 @@ namespace ADBManager.Services
                 LogResult(exResult);
                 return exResult;
             }
+        }
+
+        public async Task<AdbCommandResult> PairDeviceAsync(string adbPath, string ipPort, string pairingCode)
+        {
+            if (string.IsNullOrWhiteSpace(ipPort) || string.IsNullOrWhiteSpace(pairingCode))
+            {
+                return new AdbCommandResult
+                {
+                    Command = "adb pair",
+                    Stderr = "Vui lòng nhập đầy đủ địa chỉ IP:port và mã pairing code.",
+                    ExitCode = -1
+                };
+            }
+
+            string cleanedIpPort = ipPort.Trim();
+            string code = pairingCode.Trim();
+
+            return await RunAdbAsync(adbPath, new[] { "pair", cleanedIpPort, code });
         }
 
         public async Task<List<AdbDevice>> GetDevicesAsync(string adbPath)
@@ -729,6 +755,21 @@ namespace ADBManager.Services
             }
 
             return list.OrderByDescending(f => f.IsDirectory).ThenBy(f => f.Name).ToList();
+        }
+
+        public async Task<AdbCommandResult> PullFileAsync(string adbPath, string serial, string remotePath, string localPath)
+        {
+            if (string.IsNullOrWhiteSpace(serial) || string.IsNullOrWhiteSpace(remotePath) || string.IsNullOrWhiteSpace(localPath))
+            {
+                return new AdbCommandResult
+                {
+                    Command = "adb pull",
+                    Stderr = "Thông tin tệp nguồn hoặc đích không hợp lệ.",
+                    ExitCode = -1
+                };
+            }
+
+            return await RunAdbAsync(adbPath, new[] { "-s", serial, "pull", remotePath, localPath });
         }
 
         private void LogResult(AdbCommandResult result)

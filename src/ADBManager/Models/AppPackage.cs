@@ -105,7 +105,7 @@ namespace ADBManager.Models
             }
         }
 
-        public bool CanUninstall => !IsBlacklisted;
+        public bool CanUninstall => !IsSystemApp && !IsBlacklisted;
 
         public void NotifyLocalizationChanged()
         {

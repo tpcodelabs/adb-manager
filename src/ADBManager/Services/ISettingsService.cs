@@ -7,5 +7,6 @@ namespace ADBManager.Services
     {
         AppSettings LoadSettings();
         Task SaveSettingsAsync(AppSettings settings);
+        Task AddIpHistoryAsync(string ipPort);
     }
 }
